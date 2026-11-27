@@ -1,3 +1,5 @@
+import math
+import numpy as np
 import pandas as pd
 from fastapi import HTTPException
 
@@ -25,11 +27,40 @@ def validate_target_column(df: pd.DataFrame, target_column: str) -> None:
             status_code=400,
             detail=f"Target column '{target_column}' contains only missing (NaN) values."
         )
+        
+    valid_unique = int(df[target_column].dropna().nunique())
+    if valid_unique < 2:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Target column '{target_column}' has fewer than 2 distinct values ({valid_unique} found). Machine learning requires at least 2 distinct classes/values to train."
+        )
+
+def sanitize_json_value(val):
+    """Recursively replace NaN, Infinity, -Infinity with None or 0.0 for JSON compliance."""
+    if isinstance(val, dict):
+        return {k: sanitize_json_value(v) for k, v in val.items()}
+    elif isinstance(val, list):
+        return [sanitize_json_value(v) for v in val]
+    elif isinstance(val, float):
+        if math.isnan(val) or math.isinf(val):
+            return None
+        return val
+    elif isinstance(val, (np.floating, np.integer)):
+        fval = float(val)
+        if math.isnan(fval) or math.isinf(fval):
+            return None
+        return fval
+    elif isinstance(val, np.ndarray):
+        return sanitize_json_value(val.tolist())
+    return val
 
 def detect_task_type(series: pd.Series) -> str:
     """Automatically infer if a task is classification or regression based on target column."""
     # Clean series of nulls for inference
     clean_series = series.dropna()
+    if clean_series.empty:
+        return "classification"
+
     unique_count = clean_series.nunique()
     
     # If object or categorical or boolean

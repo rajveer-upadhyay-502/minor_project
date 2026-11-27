@@ -1,3 +1,4 @@
+import numpy as np
 import pandas as pd
 from fastapi import HTTPException
 from app.utils.file_handler import load_trained_model
@@ -10,9 +11,15 @@ def predict_single(model_filename: str, input_data: dict) -> dict:
     preprocessor = artifact["preprocessor"]
     target_encoder = artifact.get("target_encoder")
     task_type = artifact.get("task_type", "classification")
+    raw_features = artifact.get("raw_features", [])
     
     # Construct DataFrame for preprocessing
     df_input = pd.DataFrame([input_data])
+    if raw_features:
+        for f in raw_features:
+            if f not in df_input.columns:
+                df_input[f] = np.nan
+        df_input = df_input[raw_features]
     
     try:
         X_trans = preprocessor.transform(df_input)
@@ -56,8 +63,15 @@ def predict_batch(model_filename: str, input_rows: list[dict]) -> list[dict]:
     preprocessor = artifact["preprocessor"]
     target_encoder = artifact.get("target_encoder")
     task_type = artifact.get("task_type", "classification")
+    raw_features = artifact.get("raw_features", [])
     
     df_input = pd.DataFrame(input_rows)
+    if raw_features:
+        for f in raw_features:
+            if f not in df_input.columns:
+                df_input[f] = np.nan
+        df_input = df_input[raw_features]
+        
     try:
         X_trans = preprocessor.transform(df_input)
         raw_preds = model.predict(X_trans)

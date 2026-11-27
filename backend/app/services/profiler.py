@@ -29,11 +29,16 @@ def profile_dataset(df: pd.DataFrame) -> dict:
         if pd.api.types.is_numeric_dtype(col_series):
             clean_num = col_series.dropna()
             if not clean_num.empty:
-                col_stat["mean"] = round(float(clean_num.mean()), 3)
-                col_stat["std"] = round(float(clean_num.std()), 3) if len(clean_num) > 1 else 0
-                col_stat["min"] = round(float(clean_num.min()), 3)
-                col_stat["max"] = round(float(clean_num.max()), 3)
-                col_stat["median"] = round(float(clean_num.median()), 3)
+                mean_val = clean_num.mean()
+                col_stat["mean"] = round(float(mean_val), 3) if pd.notna(mean_val) else 0.0
+                std_val = clean_num.std() if len(clean_num) > 1 else 0.0
+                col_stat["std"] = round(float(std_val), 3) if pd.notna(std_val) else 0.0
+                min_val = clean_num.min()
+                col_stat["min"] = round(float(min_val), 3) if pd.notna(min_val) else 0.0
+                max_val = clean_num.max()
+                col_stat["max"] = round(float(max_val), 3) if pd.notna(max_val) else 0.0
+                med_val = clean_num.median()
+                col_stat["median"] = round(float(med_val), 3) if pd.notna(med_val) else 0.0
         
         columns_info.append(col_stat)
 
@@ -46,7 +51,7 @@ def profile_dataset(df: pd.DataFrame) -> dict:
     numeric_df = df.select_dtypes(include=[np.number])
     correlation_matrix = {}
     if len(numeric_df.columns) >= 2:
-        corr = numeric_df.corr().round(2).replace({np.nan: 0})
+        corr = numeric_df.corr().fillna(0).round(2)
         correlation_matrix = corr.to_dict()
 
     return {

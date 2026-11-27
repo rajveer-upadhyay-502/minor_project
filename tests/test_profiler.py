@@ -29,3 +29,15 @@ def test_profiler_numeric_stats():
     assert score_col["mean"] == 20.0
     assert score_col["min"] == 10.0
     assert score_col["max"] == 30.0
+
+def test_profiler_with_all_null_columns():
+    df = pd.DataFrame({
+        "feature1": [1, 2, 3],
+        "empty_feature": [None, None, None]
+    })
+    result = profile_dataset(df)
+    assert result["summary"]["total_columns"] == 2
+    empty_col = next(c for c in result["columns"] if c["name"] == "empty_feature")
+    assert empty_col["null_count"] == 3
+    assert empty_col["unique_count"] == 0
+    assert empty_col["suggested_task"] == "classification"

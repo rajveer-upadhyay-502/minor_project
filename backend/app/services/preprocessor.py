@@ -31,6 +31,11 @@ def prepare_dataset(
     X = df_clean.drop(columns=[target_column])
     y = df_clean[target_column]
     
+    # Drop all-null columns from features to prevent imputer issues
+    null_cols = [c for c in X.columns if X[c].isna().all()]
+    if null_cols:
+        X = X.drop(columns=null_cols)
+    
     validate_target_leakage(target_column, X.columns.tolist())
     
     target_encoder = None
@@ -40,7 +45,7 @@ def prepare_dataset(
     
     # Identify numeric and categorical columns
     numeric_features = X.select_dtypes(include=[np.number]).columns.tolist()
-    categorical_features = X.select_dtypes(include=["object", "category"]).columns.tolist()
+    categorical_features = [c for c in X.columns if c not in numeric_features]
     
     # Numerical pipeline: Median impute + standard scale
     numeric_transformer = Pipeline(steps=[
@@ -48,10 +53,10 @@ def prepare_dataset(
         ("scaler", StandardScaler())
     ])
     
-    # Categorical pipeline: Most frequent impute + OneHot
+    # Categorical pipeline: Most frequent impute + OneHot (with max_categories for efficiency)
     categorical_transformer = Pipeline(steps=[
         ("imputer", SimpleImputer(strategy="most_frequent")),
-        ("encoder", OneHotEncoder(handle_unknown="ignore", sparse_output=False))
+        ("encoder", OneHotEncoder(max_categories=30, handle_unknown="ignore", sparse_output=False))
     ])
     
     transformers = []

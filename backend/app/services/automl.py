@@ -8,6 +8,7 @@ from app.services.recommender import recommend_best_model
 from app.models.classification import get_classification_models
 from app.models.regression import get_regression_models
 from app.utils.file_handler import save_trained_model
+from app.utils.validation import sanitize_json_value
 
 def extract_feature_importance(model, feature_names: list[str]) -> list[dict]:
     """Extract feature importances or coefficient magnitudes if available."""
@@ -16,7 +17,8 @@ def extract_feature_importance(model, feature_names: list[str]) -> list[dict]:
         if hasattr(model, "feature_importances_"):
             raw_vals = model.feature_importances_
             for name, val in zip(feature_names, raw_vals):
-                importances.append({"feature": name, "importance": round(float(val), 4)})
+                imp = float(val) if not (np.isnan(val) or np.isinf(val)) else 0.0
+                importances.append({"feature": name, "importance": round(imp, 4)})
         elif hasattr(model, "coef_"):
             raw_vals = np.abs(model.coef_)
             if raw_vals.ndim > 1:
@@ -25,7 +27,8 @@ def extract_feature_importance(model, feature_names: list[str]) -> list[dict]:
             sum_vals = np.sum(raw_vals) if np.sum(raw_vals) > 0 else 1.0
             norm_vals = raw_vals / sum_vals
             for name, val in zip(feature_names, norm_vals):
-                importances.append({"feature": name, "importance": round(float(val), 4)})
+                imp = float(val) if not (np.isnan(val) or np.isinf(val)) else 0.0
+                importances.append({"feature": name, "importance": round(imp, 4)})
         
         # Sort descending
         importances.sort(key=lambda x: x["importance"], reverse=True)
@@ -119,6 +122,7 @@ def run_automl(
             "preprocessor": prep_res.preprocessor,
             "target_encoder": prep_res.target_encoder,
             "feature_names": prep_res.feature_names,
+            "raw_features": prep_res.raw_features,
             "target_column": target_column,
             "task_type": task_type,
             "metrics": recommendation.get("metrics")
@@ -126,7 +130,7 @@ def run_automl(
         model_filename = f"model_{session_id}_{best_model_name.replace(' ', '_').lower()}.joblib"
         save_trained_model(artifact, model_filename)
         
-    return {
+    result_dict = {
         "session_id": session_id,
         "task_type": task_type,
         "target_column": target_column,
@@ -135,5 +139,6 @@ def run_automl(
         "recommendation": recommendation,
         "feature_importance": feature_importances,
         "artifact_file": model_filename,
-        "features": prep_res.feature_names
+        "features": prep_res.raw_features
     }
+    return sanitize_json_value(result_dict)
