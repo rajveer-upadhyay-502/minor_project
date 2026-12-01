@@ -7,6 +7,7 @@ import Dataset from './pages/Dataset';
 import Training from './pages/Training';
 import Results from './pages/Results';
 import Prediction from './pages/Prediction';
+import Guide from './pages/Guide';
 
 export default function App() {
   const [datasetState, setDatasetState] = useState(null);
@@ -14,13 +15,13 @@ export default function App() {
 
   return (
     <Router>
-      <div className="min-h-screen bg-[#0B0F19] text-slate-100 flex flex-col">
+      <div className="min-h-screen bg-black text-white flex flex-col">
         <Navbar />
 
         <div className="flex flex-1 overflow-hidden">
           <Sidebar />
 
-          <main className="flex-1 overflow-y-auto p-6 md:p-8 max-w-7xl mx-auto w-full">
+          <main className="flex-1 overflow-y-auto p-5 md:p-8 max-w-7xl mx-auto w-full">
             <Routes>
               <Route path="/" element={<Home />} />
               <Route
@@ -55,6 +56,7 @@ export default function App() {
                   />
                 }
               />
+              <Route path="/guide" element={<Guide />} />
             </Routes>
           </main>
         </div>

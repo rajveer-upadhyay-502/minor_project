@@ -6,80 +6,72 @@ export default function MetricsCard({ metrics = {}, taskType = 'classification' 
 
   const classificationCards = [
     {
-      title: 'Accuracy',
+      title: 'Accuracy (Overall Correct)',
       value: metrics.accuracy !== undefined ? `${(metrics.accuracy * 100).toFixed(2)}%` : 'N/A',
-      sub: 'Correct predictions ratio',
+      sub: 'How many out of 100 guesses were right.',
       icon: Target,
-      color: 'text-emerald-400'
     },
     {
-      title: 'F1 Score',
+      title: 'F1 Score (Balanced Grade)',
       value: metrics.f1_score !== undefined ? metrics.f1_score : 'N/A',
-      sub: 'Harmonic mean of precision & recall',
+      sub: '0 to 1 balance of Precision & Recall (1.0 is best).',
       icon: TrendingUp,
-      color: 'text-indigo-400'
     },
     {
-      title: 'Precision',
+      title: 'Precision (Trustworthiness)',
       value: metrics.precision !== undefined ? metrics.precision : 'N/A',
-      sub: 'Weighted precision rate',
+      sub: 'When it predicts a group, how often it is right.',
       icon: CheckSquare,
-      color: 'text-cyan-400'
     },
     {
-      title: 'Recall',
+      title: 'Recall (Catch Rate)',
       value: metrics.recall !== undefined ? metrics.recall : 'N/A',
-      sub: 'True positive rate',
+      sub: 'How many real cases it successfully found.',
       icon: Zap,
-      color: 'text-amber-400'
     }
   ];
 
   const regressionCards = [
     {
-      title: 'R² Score',
+      title: 'R² Score (Pattern Fit)',
       value: metrics.r2_score !== undefined ? metrics.r2_score : 'N/A',
-      sub: 'Variance explained by model',
+      sub: 'Closer to 1.0 means stronger pattern learning.',
       icon: TrendingUp,
-      color: 'text-emerald-400'
     },
     {
-      title: 'RMSE',
+      title: 'RMSE (Typical Big Error)',
       value: metrics.rmse !== undefined ? metrics.rmse : 'N/A',
-      sub: 'Root mean squared error',
+      sub: 'Root Mean Squared Error (lower is better).',
       icon: Target,
-      color: 'text-indigo-400'
     },
     {
-      title: 'MAE',
+      title: 'MAE (Average Miss)',
       value: metrics.mae !== undefined ? metrics.mae : 'N/A',
-      sub: 'Mean absolute error',
+      sub: 'Mean Absolute Error — average distance from truth.',
       icon: CheckSquare,
-      color: 'text-cyan-400'
     },
     {
-      title: 'MSE',
+      title: 'MSE (Squared Error)',
       value: metrics.mse !== undefined ? metrics.mse : 'N/A',
-      sub: 'Mean squared error',
+      sub: 'Mean Squared Error (lower is better).',
       icon: Zap,
-      color: 'text-amber-400'
     }
   ];
 
   const cards = taskType === 'classification' ? classificationCards : regressionCards;
 
   return (
-    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       {cards.map((c, i) => {
         const Icon = c.icon;
         return (
-          <div key={i} className="p-4 rounded-xl border border-slate-800 bg-slate-900/40 space-y-2">
-            <div className="flex items-center justify-between text-slate-400">
-              <span className="text-xs font-semibold">{c.title}</span>
-              <Icon className={`w-4 h-4 ${c.color}`} />
+          <div key={i} className="p-4 rounded-xl border border-neutral-800 bg-neutral-950 space-y-2">
+            <div className="flex items-center justify-between text-neutral-300">
+              <span className="text-xs font-bold">{c.title}</span>
+              <Icon className="w-4 h-4 text-white shrink-0" />
             </div>
-            <div className={`text-2xl font-bold font-mono ${c.color}`}>{c.value}</div>
-            <p className="text-[11px] text-slate-500 leading-tight">{c.sub}</p>
+            <div className="text-2xl font-bold font-mono text-white">{c.value}</div>
+            <p className="text-[11px] text-neutral-400 leading-snug">{c.sub}</p>
           </div>
         );
       })}

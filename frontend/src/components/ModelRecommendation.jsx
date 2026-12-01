@@ -1,5 +1,5 @@
 import React from 'react';
-import { Sparkles, Trophy, Download, ArrowRight } from 'lucide-react';
+import { Trophy, Download, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { modelService } from '../services/api';
 
@@ -7,47 +7,42 @@ export default function ModelRecommendation({ recommendation = {}, artifactFile 
   if (!recommendation || !recommendation.best_model_name) return null;
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-indigo-500/40 bg-gradient-to-r from-indigo-950/40 via-purple-950/20 to-slate-900/60 p-6 backdrop-blur-md">
-      <div className="absolute top-0 right-0 -mt-8 -mr-8 w-48 h-48 bg-indigo-500/10 rounded-full blur-2xl pointer-events-none" />
-
-      <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-        <div className="space-y-2">
-          <div className="flex items-center space-x-2">
-            <div className="p-1.5 rounded-lg bg-amber-400/10 text-amber-400 border border-amber-400/20">
-              <Trophy className="w-4 h-4" />
-            </div>
-            <span className="text-xs font-bold uppercase tracking-wider text-amber-400">
-              Automated Champion Selection
+    <div className="rounded-2xl border border-white bg-neutral-950 p-6">
+      <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
+        <div className="space-y-2.5">
+          <div className="inline-flex items-center space-x-2 px-2.5 py-1 rounded-md bg-white text-black">
+            <Trophy className="w-3.5 h-3.5" />
+            <span className="text-[11px] font-bold uppercase tracking-wider">
+              #1 Champion Model (Best Overall)
             </span>
           </div>
 
-          <h3 className="text-xl font-bold text-white flex items-center space-x-2">
-            <span>{recommendation.best_model_name}</span>
-            <Sparkles className="w-5 h-5 text-indigo-400" />
+          <h3 className="text-2xl font-extrabold text-white">
+            {recommendation.best_model_name}
           </h3>
 
-          <p className="text-xs text-slate-300 max-w-xl">
+          <p className="text-xs sm:text-sm text-neutral-300 max-w-2xl leading-relaxed">
             {recommendation.recommendation_reason}
           </p>
         </div>
 
-        <div className="flex items-center space-x-3 shrink-0">
+        <div className="flex flex-wrap items-center gap-3 shrink-0">
           {artifactFile && (
             <a
               href={modelService.downloadUrl(artifactFile)}
               download
-              className="flex items-center space-x-2 px-4 py-2.5 rounded-xl border border-slate-700 bg-slate-800/80 hover:bg-slate-700 text-slate-200 text-xs font-medium transition"
+              className="flex items-center space-x-2 px-4 py-2.5 rounded-xl border border-neutral-700 bg-black hover:border-white text-white text-xs font-semibold transition"
             >
               <Download className="w-4 h-4" />
-              <span>Export Artifact (.joblib)</span>
+              <span>Download Model (.joblib)</span>
             </a>
           )}
 
           <Link
             to="/prediction"
-            className="flex items-center space-x-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium transition shadow-lg shadow-indigo-500/20"
+            className="flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-white hover:bg-neutral-200 text-black text-xs font-bold transition"
           >
-            <span>Test Inference</span>
+            <span>Next: Step 4 (Try Prediction)</span>
             <ArrowRight className="w-4 h-4" />
           </Link>
         </div>

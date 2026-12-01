@@ -7,6 +7,7 @@ from app.services.evaluator import evaluate_classification, evaluate_regression
 from app.services.recommender import recommend_best_model
 from app.models.classification import get_classification_models
 from app.models.regression import get_regression_models
+from app.services.predictor import extract_feature_options
 from app.utils.file_handler import save_trained_model
 from app.utils.validation import sanitize_json_value
 
@@ -55,8 +56,9 @@ def run_automl(
     )
     
     # 2. Get algorithm pool
+    n_classes = int(len(np.unique(prep_res.y_train))) if task_type == "classification" else 0
     candidate_models = (
-        get_classification_models() if task_type == "classification" 
+        get_classification_models(n_classes=n_classes) if task_type == "classification" 
         else get_regression_models()
     )
     
@@ -71,9 +73,12 @@ def run_automl(
     fitted_models = {}
     
     # 3. Train & evaluate all candidates
+    n_train_samples = len(prep_res.X_train)
     for name, model in candidate_models.items():
         t0 = time.time()
         try:
+            if hasattr(model, "n_neighbors"):
+                model.n_neighbors = min(model.n_neighbors, max(1, n_train_samples // 3))
             model.fit(prep_res.X_train, prep_res.y_train)
             train_duration = round(time.time() - t0, 3)
             
@@ -81,7 +86,7 @@ def run_automl(
             
             if task_type == "classification":
                 y_prob = None
-                if hasattr(model, "predict_proba"):
+                if n_classes <= 20 and hasattr(model, "predict_proba"):
                     try:
                         y_prob = model.predict_proba(prep_res.X_test)
                     except Exception:
@@ -139,6 +144,7 @@ def run_automl(
         "recommendation": recommendation,
         "feature_importance": feature_importances,
         "artifact_file": model_filename,
-        "features": prep_res.raw_features
+        "features": prep_res.raw_features,
+        "feature_options": extract_feature_options(prep_res.preprocessor),
     }
     return sanitize_json_value(result_dict)

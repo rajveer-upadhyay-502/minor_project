@@ -11,8 +11,9 @@ def evaluate_classification(y_true, y_pred, y_prob=None) -> dict:
     rec = float(recall_score(y_true, y_pred, average="weighted", zero_division=0))
     f1 = float(f1_score(y_true, y_pred, average="weighted", zero_division=0))
     
-    # Safe confusion matrix conversion
-    cm = confusion_matrix(y_true, y_pred).tolist()
+    # Safe confusion matrix conversion (skip huge matrices > 20 classes)
+    n_unique_classes = len(np.unique(np.concatenate([np.asarray(y_true), np.asarray(y_pred)])))
+    cm = confusion_matrix(y_true, y_pred).tolist() if n_unique_classes <= 20 else None
     
     metrics = {
         "accuracy": round(acc, 4) if not (np.isnan(acc) or np.isinf(acc)) else 0.0,

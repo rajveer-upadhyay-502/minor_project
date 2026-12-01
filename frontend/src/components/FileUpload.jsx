@@ -1,7 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { UploadCloud, FileText, CheckCircle2, AlertCircle } from 'lucide-react';
 
-export default function FileUpload({ onUploadSuccess, loading, setLoading }) {
+export default function FileUpload({ onUploadSuccess }) {
   const [dragActive, setDragActive] = useState(false);
   const [selectedFile, setSelectedFile] = useState(null);
   const [errorMsg, setErrorMsg] = useState(null);
@@ -36,7 +36,7 @@ export default function FileUpload({ onUploadSuccess, loading, setLoading }) {
   const handleFileSelected = (file) => {
     const ext = file.name.split('.').pop().toLowerCase();
     if (!['csv', 'xlsx', 'xls'].includes(ext)) {
-      setErrorMsg('Invalid file format. Please upload CSV, XLSX, or XLS.');
+      setErrorMsg('Unsupported file type. Please choose a CSV, XLSX, or XLS spreadsheet.');
       return;
     }
     setErrorMsg(null);
@@ -56,8 +56,8 @@ export default function FileUpload({ onUploadSuccess, loading, setLoading }) {
         onClick={() => inputRef.current?.click()}
         className={`relative border-2 border-dashed rounded-2xl p-8 flex flex-col items-center justify-center text-center cursor-pointer transition ${
           dragActive
-            ? 'border-indigo-500 bg-indigo-500/10'
-            : 'border-slate-800 hover:border-slate-700 bg-slate-900/40 hover:bg-slate-900/60'
+            ? 'border-white bg-neutral-900'
+            : 'border-neutral-800 hover:border-white bg-neutral-950'
         }`}
       >
         <input
@@ -68,34 +68,34 @@ export default function FileUpload({ onUploadSuccess, loading, setLoading }) {
           onChange={handleChange}
         />
 
-        <div className="w-14 h-14 rounded-2xl bg-indigo-600/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400 mb-4">
+        <div className="w-14 h-14 rounded-2xl bg-black border border-neutral-700 flex items-center justify-center text-white mb-4">
           <UploadCloud className="w-7 h-7" />
         </div>
 
-        <h3 className="text-base font-semibold text-slate-200 mb-1">
-          Upload your tabular dataset
+        <h3 className="text-base font-bold text-white mb-1">
+          Click or drag &amp; drop your table here
         </h3>
-        <p className="text-xs text-slate-400 max-w-sm mb-4">
-          Drag and drop your CSV or Excel file here, or click to browse files from your computer.
+        <p className="text-xs text-neutral-400 max-w-md mb-4 leading-relaxed">
+          Works with any tabular spreadsheet (<strong className="text-neutral-200">CSV</strong> or <strong className="text-neutral-200">Excel</strong>) that has column headers and at least 2 columns.
         </p>
 
-        <div className="flex items-center space-x-2 text-xs text-slate-500">
-          <span className="px-2 py-0.5 rounded bg-slate-800">CSV</span>
-          <span className="px-2 py-0.5 rounded bg-slate-800">XLSX</span>
-          <span className="px-2 py-0.5 rounded bg-slate-800">Max 50MB</span>
+        <div className="flex items-center space-x-2 text-[11px] text-neutral-300 font-mono">
+          <span className="px-2.5 py-0.5 rounded border border-neutral-800 bg-black">.CSV</span>
+          <span className="px-2.5 py-0.5 rounded border border-neutral-800 bg-black">.XLSX</span>
+          <span className="px-2.5 py-0.5 rounded border border-neutral-800 bg-black">Max 50MB</span>
         </div>
 
         {selectedFile && (
-          <div className="mt-4 flex items-center space-x-2 px-3 py-1.5 rounded-lg bg-indigo-950/60 border border-indigo-500/30 text-indigo-300 text-xs">
+          <div className="mt-5 flex items-center space-x-2 px-3.5 py-1.5 rounded-lg bg-white text-black text-xs font-semibold">
             <FileText className="w-4 h-4" />
-            <span className="font-medium">{selectedFile.name}</span>
-            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 ml-1" />
+            <span>{selectedFile.name}</span>
+            <CheckCircle2 className="w-3.5 h-3.5 ml-1" />
           </div>
         )}
       </div>
 
       {errorMsg && (
-        <div className="mt-3 flex items-center space-x-2 text-rose-400 text-xs px-2">
+        <div className="mt-3 flex items-center space-x-2 text-white text-xs px-3 py-2 rounded-lg border border-white bg-neutral-950">
           <AlertCircle className="w-4 h-4 shrink-0" />
           <span>{errorMsg}</span>
         </div>

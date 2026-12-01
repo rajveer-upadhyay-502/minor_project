@@ -1,5 +1,5 @@
 import React from 'react';
-import { Target, Sliders, Zap } from 'lucide-react';
+import { Target, Zap } from 'lucide-react';
 
 export default function TargetSelector({
   columns = [],
@@ -13,24 +13,37 @@ export default function TargetSelector({
   isTraining
 }) {
   const selectedColumnStats = columns.find((c) => c.name === selectedTarget);
-  const isNumericClassification = selectedColumnStats && selectedColumnStats.suggested_task === 'classification' && !['object', 'category', 'bool'].includes(selectedColumnStats.dtype);
+  const isNumericClassification =
+    selectedColumnStats &&
+    selectedColumnStats.suggested_task === 'classification' &&
+    !['object', 'category', 'bool', 'str'].includes(selectedColumnStats.dtype);
+  const tooFewUnique = selectedColumnStats && selectedColumnStats.unique_count < 2;
+  const highCardinality =
+    selectedColumnStats && taskType === 'classification' && selectedColumnStats.unique_count > 30;
 
   return (
-    <div className="border border-slate-800 rounded-2xl bg-slate-900/40 p-6 space-y-6">
+    <div className="border border-neutral-800 rounded-2xl bg-neutral-950 p-6 space-y-6">
       <div className="flex items-center space-x-3">
-        <div className="p-2 rounded-xl bg-indigo-600/10 border border-indigo-500/20 text-indigo-400">
+        <div className="p-2.5 rounded-xl bg-black border border-neutral-800 text-white">
           <Target className="w-5 h-5" />
         </div>
         <div>
-          <h3 className="text-base font-semibold text-slate-100">AutoML Configuration</h3>
-          <p className="text-xs text-slate-400">Select target label, task type, and validation partition.</p>
+          <h3 className="text-base font-bold text-white">Training Setup (AutoML Configuration)</h3>
+          <p className="text-xs text-neutral-400">
+            Tell ModelForge which column to predict and how much data to save for the practice test.
+          </p>
         </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {/* Target Column Select */}
         <div className="space-y-2">
-          <label className="text-xs font-medium text-slate-300">Target Column (Label to Predict)</label>
+          <label className="text-xs font-semibold text-white block">
+            1. Answer Column (Target Variable)
+          </label>
+          <p className="text-[11px] text-neutral-400">
+            Pick the column you want the AI to guess.
+          </p>
           <select
             value={selectedTarget}
             onChange={(e) => {
@@ -41,12 +54,12 @@ export default function TargetSelector({
                 setTaskType(found.suggested_task);
               }
             }}
-            className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-indigo-500"
+            className="w-full bg-black border border-neutral-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-white"
           >
-            <option value="">-- Choose Target Column --</option>
+            <option value="">-- Choose a Column --</option>
             {columns.map((col) => (
               <option key={col.name} value={col.name}>
-                {col.name} ({col.dtype})
+                {col.name} ({col.unique_count} values &bull; {col.dtype})
               </option>
             ))}
           </select>
@@ -54,39 +67,53 @@ export default function TargetSelector({
 
         {/* Task Type */}
         <div className="space-y-2">
-          <label className="text-xs font-medium text-slate-300">Machine Learning Task</label>
+          <label className="text-xs font-semibold text-white block">
+            2. Type of Question (ML Task)
+          </label>
+          <p className="text-[11px] text-neutral-400">
+            Are we picking a group or guessing a number?
+          </p>
           <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
               onClick={() => setTaskType('classification')}
-              className={`py-2 px-3 rounded-xl text-xs font-semibold border transition ${
+              className={`py-2.5 px-3 rounded-xl text-left border transition ${
                 taskType === 'classification'
-                  ? 'bg-indigo-600/20 border-indigo-500 text-indigo-300'
-                  : 'bg-slate-950/60 border-slate-800 text-slate-400 hover:border-slate-700'
+                  ? 'bg-white border-white text-black'
+                  : 'bg-black border-neutral-800 text-neutral-300 hover:border-neutral-500'
               }`}
             >
-              Classification
+              <div className="text-xs font-bold">Classification</div>
+              <div className={`text-[10px] ${taskType === 'classification' ? 'text-neutral-700' : 'text-neutral-500'}`}>
+                Sort into groups
+              </div>
             </button>
             <button
               type="button"
               onClick={() => setTaskType('regression')}
-              className={`py-2 px-3 rounded-xl text-xs font-semibold border transition ${
+              className={`py-2.5 px-3 rounded-xl text-left border transition ${
                 taskType === 'regression'
-                  ? 'bg-indigo-600/20 border-indigo-500 text-indigo-300'
-                  : 'bg-slate-950/60 border-slate-800 text-slate-400 hover:border-slate-700'
+                  ? 'bg-white border-white text-black'
+                  : 'bg-black border-neutral-800 text-neutral-300 hover:border-neutral-500'
               }`}
             >
-              Regression
+              <div className="text-xs font-bold">Regression</div>
+              <div className={`text-[10px] ${taskType === 'regression' ? 'text-neutral-700' : 'text-neutral-500'}`}>
+                Guess a number
+              </div>
             </button>
           </div>
         </div>
 
         {/* Test Split Slider */}
         <div className="space-y-2">
-          <div className="flex justify-between text-xs font-medium text-slate-300">
-            <span>Validation Split</span>
-            <span className="font-mono text-indigo-400">{Math.round(testSize * 100)}%</span>
+          <div className="flex justify-between text-xs font-semibold text-white">
+            <span>3. Practice Test Size (Validation Split)</span>
+            <span className="font-mono">{Math.round(testSize * 100)}%</span>
           </div>
+          <p className="text-[11px] text-neutral-400">
+            Rows hidden from study so we can grade the AI fairly.
+          </p>
           <input
             type="range"
             min="0.1"
@@ -94,30 +121,55 @@ export default function TargetSelector({
             step="0.05"
             value={testSize}
             onChange={(e) => setTestSize(parseFloat(e.target.value))}
-            className="w-full accent-indigo-500 h-2 bg-slate-800 rounded-lg cursor-pointer"
+            className="w-full accent-white h-2 bg-neutral-800 rounded-lg cursor-pointer"
           />
-          <div className="flex justify-between text-[10px] text-slate-500">
-            <span>10% (More training data)</span>
-            <span>40% (More test data)</span>
+          <div className="flex justify-between text-[10px] text-neutral-500">
+            <span>10% (More study data)</span>
+            <span>40% (Bigger quiz)</span>
           </div>
         </div>
       </div>
 
-      {isNumericClassification && (
-        <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs">
-          <strong>Note:</strong> Target "{selectedTarget}" is numeric but has very few unique values ({selectedColumnStats.unique_count}). 
-          It has been auto-detected as a Classification task. Please override to Regression above if this is a continuous target.
+      {tooFewUnique && (
+        <div className="p-4 rounded-xl bg-black border border-white text-white text-xs leading-relaxed">
+          <strong>Cannot train on "{selectedTarget}":</strong> This column only has {selectedColumnStats.unique_count} unique value. An AI needs at least <strong>2 different answers</strong> to learn patterns. Please choose another column.
+        </div>
+      )}
+
+      {highCardinality && !tooFewUnique && (
+        <div className="p-4 rounded-xl bg-black border border-neutral-700 text-neutral-200 text-xs leading-relaxed">
+          <strong>Helpful Tip:</strong> "{selectedTarget}" has <strong>{selectedColumnStats.unique_count}</strong> different groups (looks like an ID or code column). ModelForge will use fast mode so it finishes quickly, though columns with fewer groups usually give clearer results.
+        </div>
+      )}
+
+      {isNumericClassification && !tooFewUnique && (
+        <div className="p-4 rounded-xl bg-black border border-neutral-700 text-neutral-200 text-xs leading-relaxed">
+          <strong>Helpful Tip:</strong> "{selectedTarget}" is a number column, but it only has {selectedColumnStats.unique_count} distinct values, so ModelForge set it to <strong>Classification</strong> (picking categories). Switch to <strong>Regression</strong> above if you want continuous number predictions.
         </div>
       )}
 
       {selectedColumnStats && (
-        <div className="p-4 rounded-xl bg-slate-900 border border-slate-800 text-xs text-slate-400 space-y-1">
-          <h4 className="font-semibold text-slate-300 mb-2">Dataset Summary</h4>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-            <div><span className="text-slate-500">Features:</span> {columns.length - 1}</div>
-            <div><span className="text-slate-500">Target:</span> {selectedTarget}</div>
-            <div><span className="text-slate-500">Target Type:</span> {['object', 'category'].includes(selectedColumnStats.dtype) ? 'Categorical' : 'Numeric'}</div>
-            <div><span className="text-slate-500">Detected Task:</span> {taskType}</div>
+        <div className="p-4 rounded-xl bg-black border border-neutral-800 text-xs text-neutral-300 space-y-2">
+          <h4 className="font-bold text-white">Quick Check Before Training</h4>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <div>
+              <span className="text-neutral-500 block text-[11px]">Clue Columns (Features)</span>
+              <span className="font-mono font-semibold text-white">{columns.length - 1}</span>
+            </div>
+            <div>
+              <span className="text-neutral-500 block text-[11px]">Answer Column (Target)</span>
+              <span className="font-mono font-semibold text-white">{selectedTarget}</span>
+            </div>
+            <div>
+              <span className="text-neutral-500 block text-[11px]">Data Kind</span>
+              <span className="font-semibold text-white">
+                {['object', 'category', 'str'].includes(selectedColumnStats.dtype) ? 'Text / Labels' : 'Numeric'}
+              </span>
+            </div>
+            <div>
+              <span className="text-neutral-500 block text-[11px]">Selected Task</span>
+              <span className="font-semibold text-white capitalize">{taskType}</span>
+            </div>
           </div>
         </div>
       )}
@@ -125,15 +177,15 @@ export default function TargetSelector({
       <div className="pt-2 flex justify-end">
         <button
           onClick={onStartTraining}
-          disabled={!selectedTarget || isTraining}
-          className={`flex items-center space-x-2 px-6 py-3 rounded-xl font-medium text-sm transition shadow-lg ${
-            !selectedTarget || isTraining
-              ? 'bg-slate-800 text-slate-500 cursor-not-allowed'
-              : 'bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-indigo-400 text-white shadow-indigo-500/20'
+          disabled={!selectedTarget || isTraining || tooFewUnique}
+          className={`flex items-center space-x-2 px-6 py-3 rounded-xl font-bold text-sm transition ${
+            !selectedTarget || isTraining || tooFewUnique
+              ? 'bg-neutral-900 text-neutral-600 border border-neutral-800 cursor-not-allowed'
+              : 'bg-white hover:bg-neutral-200 text-black'
           }`}
         >
           <Zap className="w-4 h-4" />
-          <span>{isTraining ? 'Training Models...' : 'Launch AutoML Engine'}</span>
+          <span>{isTraining ? 'Training Models...' : 'Start AutoML Training'}</span>
         </button>
       </div>
     </div>
