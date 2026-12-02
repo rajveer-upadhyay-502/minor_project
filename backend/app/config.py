@@ -16,6 +16,9 @@ class Settings(BaseSettings):
     # MongoDB configuration
     MONGODB_URL: str = os.getenv("MONGODB_URL", "mongodb://localhost:27017")
     DATABASE_NAME: str = os.getenv("DATABASE_NAME", "modelforge_db")
+
+    # Firebase Auth verification (optional explicit project ID audience check)
+    FIREBASE_PROJECT_ID: str = os.getenv("FIREBASE_PROJECT_ID", "")
     
     # CORS
     ALLOWED_ORIGINS: list[str] = [

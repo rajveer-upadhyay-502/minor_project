@@ -1,8 +1,10 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Database, PlayCircle, BarChart3, Wand2, ArrowRight, BookOpen } from 'lucide-react';
+import { Database, PlayCircle, BarChart3, Wand2, ArrowRight, BookOpen, LogIn } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 
 export default function Home() {
+  const { user } = useAuth();
   const steps = [
     {
       step: 'Step 1',
@@ -65,13 +67,23 @@ export default function Home() {
           </div>
 
           <div className="flex flex-wrap items-center gap-3 pt-2">
-            <Link
-              to="/dataset"
-              className="flex items-center space-x-2 px-6 py-3 rounded-xl bg-white hover:bg-neutral-200 text-black font-semibold text-sm transition"
-            >
-              <span>Start Step 1: Upload Data</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
+            {user ? (
+              <Link
+                to="/dataset"
+                className="flex items-center space-x-2 px-6 py-3 rounded-xl bg-white hover:bg-neutral-200 text-black font-semibold text-sm transition"
+              >
+                <span>Start Step 1: Upload Data</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            ) : (
+              <Link
+                to="/auth"
+                className="flex items-center space-x-2 px-6 py-3 rounded-xl bg-white hover:bg-neutral-200 text-black font-semibold text-sm transition"
+              >
+                <LogIn className="w-4 h-4" />
+                <span>Sign In / Sign Up to Start</span>
+              </Link>
+            )}
             <Link
               to="/guide"
               className="flex items-center space-x-2 px-6 py-3 rounded-xl border border-neutral-700 bg-black hover:border-white text-white font-semibold text-sm transition"

@@ -71,9 +71,9 @@ def _format_prediction(val, task_type: str):
         return round(float(val), 4)
     return val
 
-def predict_single(model_filename: str, input_data: dict) -> dict:
+def predict_single(model_filename: str, input_data: dict, user_id: str | None = None) -> dict:
     """Predict outcome for a single row of input features."""
-    artifact = load_trained_model(model_filename)
+    artifact = load_trained_model(model_filename, user_id=user_id)
     
     model = artifact["model"]
     preprocessor = artifact["preprocessor"]
@@ -115,9 +115,9 @@ def predict_single(model_filename: str, input_data: dict) -> dict:
     except Exception as e:
         raise HTTPException(status_code=400, detail=f"Prediction failed: {str(e)}")
 
-def predict_batch(model_filename: str, input_rows: list[dict]) -> list[dict]:
+def predict_batch(model_filename: str, input_rows: list[dict], user_id: str | None = None) -> list[dict]:
     """Predict outcome for a batch list of input feature records."""
-    artifact = load_trained_model(model_filename)
+    artifact = load_trained_model(model_filename, user_id=user_id)
     
     model = artifact["model"]
     preprocessor = artifact["preprocessor"]

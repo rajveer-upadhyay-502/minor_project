@@ -42,7 +42,8 @@ def run_automl(
     df: pd.DataFrame,
     target_column: str,
     task_type: str = "classification",
-    test_size: float = 0.2
+    test_size: float = 0.2,
+    user_id: str | None = None
 ) -> dict:
     """Execute complete automated machine learning pipeline."""
     session_id = str(uuid.uuid4())[:8]
@@ -133,7 +134,7 @@ def run_automl(
             "metrics": recommendation.get("metrics")
         }
         model_filename = f"model_{session_id}_{best_model_name.replace(' ', '_').lower()}.joblib"
-        save_trained_model(artifact, model_filename)
+        save_trained_model(artifact, model_filename, user_id=user_id)
         
     result_dict = {
         "session_id": session_id,

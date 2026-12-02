@@ -4,9 +4,11 @@ import { PlayCircle, AlertCircle, ArrowRight, BookOpen } from 'lucide-react';
 import TargetSelector from '../components/TargetSelector';
 import TrainingProgress from '../components/TrainingProgress';
 import { trainingService } from '../services/api';
+import { useAuth } from '../context/AuthContext';
 
 export default function Training({ datasetState, trainingState, setTrainingState }) {
   const navigate = useNavigate();
+  const { recordTrainingRun } = useAuth();
   const [selectedTarget, setSelectedTarget] = useState('');
   const [taskType, setTaskType] = useState('classification');
   const [testSize, setTestSize] = useState(0.2);
@@ -35,6 +37,11 @@ export default function Training({ datasetState, trainingState, setTrainingState
         test_size: testSize
       });
       setTrainingState(res.results);
+      // Save training run to this user's personal Firebase Firestore history
+      await recordTrainingRun({
+        filename: datasetState.filename,
+        results: res.results,
+      });
       navigate('/results');
     } catch (err) {
       setError(err.response?.data?.detail || err.message || 'AutoML training failed');
@@ -71,7 +78,7 @@ export default function Training({ datasetState, trainingState, setTrainingState
       {!datasetState?.filename && (
         <div className="p-8 border border-neutral-800 rounded-2xl bg-neutral-950 text-center space-y-3">
           <p className="text-xs sm:text-sm text-neutral-300">
-            No spreadsheet uploaded yet. Please complete Step 1 first.
+            No spreadsheet uploaded yet. Please complete Step 1 or pick a dataset from your Sidebar history.
           </p>
           <Link
             to="/dataset"

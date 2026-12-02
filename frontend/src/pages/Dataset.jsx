@@ -5,9 +5,11 @@ import FileUpload from '../components/FileUpload';
 import DatasetStats from '../components/DatasetStats';
 import DatasetPreview from '../components/DatasetPreview';
 import { datasetService } from '../services/api';
+import { useAuth } from '../context/AuthContext';
 
 export default function Dataset({ datasetState, setDatasetState }) {
   const navigate = useNavigate();
+  const { recordDatasetUpload } = useAuth();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
@@ -20,6 +22,11 @@ export default function Dataset({ datasetState, setDatasetState }) {
         filename: res.filename,
         filepath: res.filepath,
         profiling: res.profiling
+      });
+      // Save uploaded dataset to this user's personal Firebase Firestore history
+      await recordDatasetUpload({
+        filename: res.filename,
+        profiling: res.profiling,
       });
     } catch (err) {
       setError(err.response?.data?.detail || err.message || 'Failed to upload dataset');
@@ -40,7 +47,7 @@ export default function Dataset({ datasetState, setDatasetState }) {
             <span>Upload &amp; Inspect Your Data</span>
           </h2>
           <p className="text-xs sm:text-sm text-neutral-400 mt-1">
-            Upload a spreadsheet (CSV or Excel). We count the rows, check columns, and find blank cells automatically.
+            Upload a spreadsheet (CSV or Excel). It is saved to your personal workspace and sidebar history automatically.
           </p>
         </div>
 
@@ -63,7 +70,7 @@ export default function Dataset({ datasetState, setDatasetState }) {
         <div className="p-8 border border-neutral-800 rounded-2xl bg-neutral-950 flex flex-col items-center justify-center space-y-3">
           <RefreshCw className="w-6 h-6 text-white animate-spin" />
           <span className="text-xs font-semibold text-neutral-200">
-            Reading your table and checking every column...
+            Reading your table and saving to your personal database...
           </span>
         </div>
       )}

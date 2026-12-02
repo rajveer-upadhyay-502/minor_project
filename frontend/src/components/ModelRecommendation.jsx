@@ -1,10 +1,24 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Trophy, Download, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { modelService } from '../services/api';
 
 export default function ModelRecommendation({ recommendation = {}, artifactFile = '' }) {
+  const [downloading, setDownloading] = useState(false);
+
   if (!recommendation || !recommendation.best_model_name) return null;
+
+  const handleDownload = async () => {
+    if (!artifactFile || downloading) return;
+    setDownloading(true);
+    try {
+      await modelService.downloadModel(artifactFile);
+    } catch (err) {
+      console.error('Download failed:', err);
+    } finally {
+      setDownloading(false);
+    }
+  };
 
   return (
     <div className="rounded-2xl border border-white bg-neutral-950 p-6">
@@ -28,14 +42,15 @@ export default function ModelRecommendation({ recommendation = {}, artifactFile 
 
         <div className="flex flex-wrap items-center gap-3 shrink-0">
           {artifactFile && (
-            <a
-              href={modelService.downloadUrl(artifactFile)}
-              download
-              className="flex items-center space-x-2 px-4 py-2.5 rounded-xl border border-neutral-700 bg-black hover:border-white text-white text-xs font-semibold transition"
+            <button
+              type="button"
+              onClick={handleDownload}
+              disabled={downloading}
+              className="flex items-center space-x-2 px-4 py-2.5 rounded-xl border border-neutral-700 bg-black hover:border-white text-white text-xs font-semibold transition disabled:opacity-50"
             >
               <Download className="w-4 h-4" />
-              <span>Download Model (.joblib)</span>
-            </a>
+              <span>{downloading ? 'Downloading...' : 'Download Model (.joblib)'}</span>
+            </button>
           )}
 
           <Link
